@@ -16,6 +16,30 @@
   - Bidirectional acknowledgment signals sent back from the server to the client for each bit/character received.
   - Supports multi-byte Unicode characters cleanly.
 
+## Signal Protocol & Demonstration
+
+![Minitalk Signal Demo](./docs/minitalk_demo.png)
+
+```mermaid
+sequenceDiagram
+    participant Client as client / client_bonus
+    participant Server as server / server_bonus
+
+    Note over Server: Startup -> Prints Server PID
+    loop For each character (8 bits, MSB to LSB)
+        alt Bit == 1
+            Client->>Server: kill(pid, SIGUSR1)
+        else Bit == 0
+            Client->>Server: kill(pid, SIGUSR2)
+        end
+        Note over Server: Shift & accumulate bit into byte buffer
+        opt Bonus Mode
+            Server-->>Client: ACK Signal (SIGUSR1)
+        end
+    end
+    Note over Server: Print reconstructed byte when 8 bits arrive
+```
+
 ## Instructions
 
 ### Prerequisites
@@ -67,6 +91,7 @@
 
 - `server.c`, `client.c`, `ft_check.c`, `ft_utils.c`, `minitalk.h` — Mandatory client/server implementation.
 - `server_bonus.c`, `client_bonus.c`, `ft_check_bonus.c`, `ft_utils_bonus.c`, `minitalk_bonus.h` — Bonus implementation with signal acknowledgments.
+- `docs/` — Split-terminal demonstration image.
 - `Makefile` — Builds `server`, `client`, `server_bonus`, and `client_bonus`.
 
 ## Resources
@@ -77,4 +102,4 @@
 
 ### AI Usage
 
-AI tools were used occasionally to troubleshoot signal synchronization and `sigaction` handler behavior, as well as to draft this `README.md`. All C source code was developed and tested by the author.
+AI tools were used occasionally to troubleshoot signal synchronization and `sigaction` handler behavior, as well as to draft this `README.md` and visual diagram. All C source code was developed and tested by the author.
